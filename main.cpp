@@ -192,7 +192,7 @@ void HandleCreateNewExperiment(ResultDatabase& db) {
 	int exp_id = db.CreateExperiment(name, description);
 	std::cout << "Utworzono eksperyment ID=" << exp_id << " (" << name << ").\n";
 
-	RunAllInDirectory("./input", db, exp_id);
+	RunAllInDirectory("./rank_instances", db, exp_id);
 }
 
 void HandleCompareExperiments(ResultDatabase& db) {

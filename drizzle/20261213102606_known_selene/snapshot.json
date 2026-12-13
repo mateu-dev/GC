@@ -1,0 +1,94 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "id": "6c4fedec-7c11-44f9-932c-0a9f6211d3a4",
+  "prevIds": [
+    "3d51f511-0268-453b-998c-1c4ea2594076"
+  ],
+  "ddl": [
+    {
+      "name": "problem_metadata",
+      "entityType": "tables"
+    },
+    {
+      "table": "problem_metadata",
+      "name": "hash",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "problem_metadata",
+      "name": "filename",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "problem_metadata",
+      "name": "vertices",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "problem_metadata",
+      "name": "edges",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "problem_metadata",
+      "name": "optimal_result",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "problem_metadata",
+      "name": "problem_metadata_pk",
+      "columns": [
+        "hash"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "problem_metadata",
+      "name": "problems_hash_unique",
+      "columns": [
+        "hash"
+      ],
+      "nameExplicit": false,
+      "entityType": "uniques"
+    },
+    {
+      "table": "problem_metadata",
+      "name": "problems_filename_unique",
+      "columns": [
+        "filename"
+      ],
+      "nameExplicit": false,
+      "entityType": "uniques"
+    }
+  ],
+  "renames": [
+    "problems->problem_metadata"
+  ]
+}

@@ -1,8 +1,56 @@
-import './App.css'
-import { Dashboard } from './components/Dashboard';
+import { useState } from "react";
+import { Dashboard } from "./components/Dashboard";
+import { ClipboardList, Globe, Trophy } from "lucide-react";
+import { cl } from "./util";
+import { Problems } from "./components/Problems";
+
+const PAGES = [
+  {
+    name: "DASHBOARD",
+    icon: <Globe />,
+    component: <Dashboard />,
+  },
+  {
+    name: "PROBLEMS",
+    icon: <ClipboardList />,
+    component: <Problems/>,
+  },
+  {
+    name: "RUNS",
+    icon: <Trophy />,
+    component: <></>,
+  },
+];
+
+const DEFAULT_PAGE = PAGES[0];
 
 function App() {
-  return (<Dashboard />)
+  const [currentPage, setCurrentPage] = useState(DEFAULT_PAGE);
+
+  return (
+    <main className="w-screen h-screen min-w-0 grid grid-cols-[15%_minmax(0,1fr)] bg-gray-950">
+      <div className="w-full h-full bg-gray-900 border-r border-gray-800 shadow-2xl flex flex-col items-center justify-start gap-1 px-1">
+        <h3 className="text-gray-100 text-lg font-semibold w-full text-center py-4">
+          GRAPH COLORING
+        </h3>
+        <hr className="w-full border-gray-700" />
+        {PAGES.map((page, index) => (
+          <button
+            className={cl(
+              "flex gap-2 px-4 py-2 justify-between border-b rounded border-gray-800/70 w-full cursor-pointer",
+              page === currentPage
+                ? "text-gray-200 bg-gray-700/30"
+                : "text-gray-400",
+            )}
+            onClick={() => setCurrentPage(PAGES[index])}
+          >
+            {page.icon} <p className="w-full">{page.name.toUpperCase()}</p>
+          </button>
+        ))}
+      </div>
+      {currentPage.component}
+    </main>
+  );
 }
 
-export default App
+export default App;

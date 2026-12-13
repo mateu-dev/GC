@@ -13,6 +13,8 @@ npm run dev
 
 The dev command runs Vite and the API server together. If either process exits, the other is stopped.
 
+In development, Vite proxies `/api` requests to the API server. For a separately hosted interface, configure the API's `CORS_ORIGINS` environment variable as a comma-separated list of exact allowed origins (for example, `https://app.example.com`). The default allows only `http://localhost:5173`; credentials are not enabled.
+
 The server uses Drizzle ORM with the SQLite database at `run-data.db` in the project root. Set `DATABASE_PATH` to override the database file. Define tables in `database/schema.ts`, generate migrations with `npm run db:generate`, and apply them with `npm run db:migrate`.
 
 ## Import graph-coloring problems

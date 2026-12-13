@@ -1,0 +1,1 @@
+ALTER TABLE `problem_metadata` RENAME COLUMN `hash` TO `uid`;

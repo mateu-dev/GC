@@ -28,7 +28,7 @@ protected:
 	using Clock = std::chrono::steady_clock;
 
 	std::vector<std::vector<int>> color_lookup;
-	Graph_& graph;
+	Graph& graph;
 
 	int collisions{ 0 };
 
@@ -36,7 +36,7 @@ protected:
 	std::vector<Coloring> saved_colorings;
 
 
-	GCAlgorithmInstance(Graph_& graph) : graph(graph) {
+	GCAlgorithmInstance(Graph& graph) : graph(graph) {
 		const int node_count = graph.GetNodeCount();
 		color_lookup.resize(node_count, std::vector<int>(node_count + 1, 0));
 	}
@@ -106,7 +106,7 @@ protected:
 	void run() override;
 
 public:
-	TabuSearch(Graph_& graph);
+	TabuSearch(Graph& graph);
 
 	void GreedyColoring();
 	void RandomColoring();

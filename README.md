@@ -1,0 +1,94 @@
+# React + TypeScript + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+
+## Development
+
+Install the app dependencies, then start the app and API server with:
+
+```sh
+npm install
+npm run dev
+```
+
+The dev command runs Vite and the API server together. If either process exits, the other is stopped.
+
+The server uses Drizzle ORM with the SQLite database at `run-data.db` in the project root. Set `DATABASE_PATH` to override the database file. Define tables in `database/schema.ts`, generate migrations with `npm run db:generate`, and apply them with `npm run db:migrate`.
+
+## Import graph-coloring problems
+
+Run `npm run import:problems` to download the instances listed on the [DIMACS graph-coloring page](https://mat.tepper.cmu.edu/COLOR/instances.html) into `problems/`. Binary `.col.b` files are translated to DIMACS `.col` text format with a TypeScript port of `bin2asc` from `scripts/binformat.shar`. The importer records each file's SHA-256 hash, vertex and edge counts, and known optimal coloring in the `problems` table. It can be rerun safely to refresh those records.
+
+The importer creates the `problems` table from `database/schema.ts`'s current shape if it is missing; existing tables and data are left intact. Set `DATABASE_PATH` to use a different existing SQLite database.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
+
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
+```
+
+You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
+```

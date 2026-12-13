@@ -4,7 +4,6 @@
 #include <chrono>
 #include <memory>
 #include <vector>
-#include "options.h"
 #include "StopConditions.h"
 #include <unordered_set>
 

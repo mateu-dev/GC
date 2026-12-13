@@ -1,12 +1,11 @@
-#include "Node.h"
 #include "TabuSearch.h"
-#include "options.h"
 #include <algorithm>
 #include <chrono>
 #include <climits>
 #include <cstdlib>
 #include <ctime>
 #include <vector>
+#include "Graph.h"
 
 int GCAlgorithmInstance::CalculateCollisions() {
 	int node_count = graph.GetNodeCount();
@@ -95,7 +94,7 @@ void GCAlgorithmInstance::RestoreColoring(const int& cid) {
 	}
 }
 
-TabuSearch::TabuSearch(Graph_& graph) : GCAlgorithmInstance(graph) {}
+TabuSearch::TabuSearch(Graph& graph) : GCAlgorithmInstance(graph) {}
 
 void TabuSearch::GreedyColoring() {
 	int node_count = graph.GetNodeCount();

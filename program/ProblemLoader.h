@@ -1,15 +1,12 @@
 #pragma once
 
-#include "options.h"
+#include <utility>
+#include <vector>
 
-#include <memory>
-#include <string>
-
-struct Problem
+struct ParsedInput
 {
-	std::string name;
-	std::unique_ptr<Graph_> graph;
-	int database_id = -1;
-
-	static Problem Load(const std::string& file_path);
+	int vertex_count = 0;
+	int declared_edge_count = -1;
+	std::vector<std::pair<int, int>> edges;
+	bool dimacs = false;
 };

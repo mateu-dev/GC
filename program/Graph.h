@@ -1,90 +1,87 @@
 #pragma once
 
-
 #include <fstream>
 #include <string>
-#include <type_traits>
 #include <vector>
 #include <cstdlib>
 
 #include "lib/json.hpp"
 
-#define TEMPLATE template<typename T> requires (std::is_void_v<T> || std::is_base_of_v<_Base, T>)
+struct Node
+{
+	int color{0};
+	Node() = default;
 
-struct _Base {
-	virtual nlohmann::json Serialize() = 0;
+	nlohmann::json Serialize()
+	{
+		nlohmann::json json;
+		json["color"] = color;
+		return json;
+	}
 };
 
-TEMPLATE
 class Graph
 {
 protected:
 	int node_count;
 
-	T* nodes;
-	bool** adjacency_matrix;
+	Node *nodes;
+	bool **adjacency_matrix;
 
 	std::vector<std::vector<int>> index_adjacency_list;
-	std::vector<std::vector<T*>> node_adjacency_list;
+	std::vector<std::vector<Node *>> node_adjacency_list;
 
-	bool IsInRange(const int& index) { return index >= 0 && index < node_count; }
+	bool IsInRange(const int &index) { return index >= 0 && index < node_count; }
+
 public:
-	Graph(const int& node_count);
+	Graph(const int &node_count);
 	virtual ~Graph();
 
 	int GetNodeCount() const { return node_count; }
 
-	void AddEdge(const int& from, const int& to);
-	bool ExistsEdge(const int& from, const int& to);
+	void AddEdge(const int &from, const int &to);
+	bool ExistsEdge(const int &from, const int &to);
 
-	const std::vector<int>& GetNeighborIndexes(const int& index);
+	const std::vector<int> &GetNeighborIndexes(const int &index);
 
-	T* GetNode(const int& index);
-	void SetNode(const int& index, const T& node);
-	const std::vector<T*>& GetNeighborNodes(const int& index);
+	Node *GetNode(const int &index);
+	void SetNode(const int &index, const Node &node);
+	const std::vector<Node *> &GetNeighborNodes(const int &index);
 
-	void Export(const char* filename, const bool export_as_js = false);
+	void Export(const char *filename, const bool export_as_js = false);
 	void ExportAndView();
 };
 
-TEMPLATE
-inline Graph<T>::Graph(const int& node_count) :
-	node_count(node_count),
-	adjacency_matrix(new bool* [node_count])
+inline Graph::Graph(const int &node_count) : node_count(node_count), adjacency_matrix(new bool *[node_count])
 {
 
 	index_adjacency_list.resize(node_count);
-	for (int i = 0; i < node_count; i++) {
-		adjacency_matrix[i] = new bool[node_count] {false};
+	for (int i = 0; i < node_count; i++)
+	{
+		adjacency_matrix[i] = new bool[node_count]{false};
 		index_adjacency_list[i].reserve(node_count);
 	}
 
-	if constexpr (!std::is_void_v<T>) {
-		nodes = new T[node_count]{};
-		node_adjacency_list.resize(node_count);
-		for (int i = 0; i < node_count; i++) {
-			node_adjacency_list[i].reserve(node_count);
-		}
+	nodes = new Node[node_count]{};
+	node_adjacency_list.resize(node_count);
+	for (int i = 0; i < node_count; i++)
+	{
+		node_adjacency_list[i].reserve(node_count);
 	}
-
 }
 
-TEMPLATE
-inline Graph<T>::~Graph()
+inline Graph::~Graph()
 {
 	for (int i = 0; i < node_count; i++)
 		delete[] adjacency_matrix[i];
 	delete[] adjacency_matrix;
-
-	if constexpr (!std::is_void_v<T>) {
-		delete[] nodes;
-	}
+	delete[] nodes;
 }
 
-TEMPLATE
-void Graph<T>::AddEdge(const int& from, const int& to)
+void Graph::AddEdge(const int &from, const int &to)
 {
-	if (!IsInRange(from) || !IsInRange(to)) return;
+	if (!IsInRange(from) || !IsInRange(to))
+		return;
 
 	adjacency_matrix[from][to] = 1;
 	adjacency_matrix[to][from] = 1;
@@ -92,14 +89,11 @@ void Graph<T>::AddEdge(const int& from, const int& to)
 	index_adjacency_list[from].push_back(to);
 	index_adjacency_list[to].push_back(from);
 
-	if constexpr (!std::is_void_v<T>) {
-		node_adjacency_list[from].push_back(GetNode(to));
-		node_adjacency_list[to].push_back(GetNode(from));
-	}
+	node_adjacency_list[from].push_back(GetNode(to));
+	node_adjacency_list[to].push_back(GetNode(from));
 }
 
-TEMPLATE
-bool Graph<T>::ExistsEdge(const int& from, const int& to)
+bool Graph::ExistsEdge(const int &from, const int &to)
 {
 	if (!IsInRange(from) || !IsInRange(to))
 		return false;
@@ -107,59 +101,55 @@ bool Graph<T>::ExistsEdge(const int& from, const int& to)
 	return adjacency_matrix[from][to];
 }
 
-TEMPLATE
-const std::vector<int>& Graph<T>::GetNeighborIndexes(const int& index)
+const std::vector<int> &Graph::GetNeighborIndexes(const int &index)
 {
-	if (!IsInRange(index)) throw "Index out of range";
+	if (!IsInRange(index))
+		throw "Index out of range";
 	return index_adjacency_list[index];
 }
 
-TEMPLATE
-T* Graph<T>::GetNode(const int& index) {
-	if constexpr (!std::is_void_v<T>) {
-		if (index < 0 || index >= node_count)
-			return nullptr;
-		return &nodes[index];
-	}
-	return nullptr;
-}
-
-TEMPLATE
-void Graph<T>::SetNode(const int& index, const T& node) {
-	if constexpr (!std::is_void_v<T>) {
-		if (!IsInRange(index))
-			return;
-		nodes[index] = node;
-	}
-}
-
-TEMPLATE
-const std::vector<T*>& Graph<T>::GetNeighborNodes(const int& index)
+Node *Graph::GetNode(const int &index)
 {
-	if (!IsInRange(index)) throw "Index out of range";
+
+	if (index < 0 || index >= node_count)
+		return nullptr;
+	return &nodes[index];
+}
+
+void Graph::SetNode(const int &index, const Node &node)
+{
+
+	if (!IsInRange(index))
+		return;
+	nodes[index] = node;
+}
+
+const std::vector<Node *> &Graph::GetNeighborNodes(const int &index)
+{
+	if (!IsInRange(index))
+		throw "Index out of range";
 	return node_adjacency_list[index];
 }
 
-TEMPLATE
-void Graph<T>::Export(const char* filename, const bool export_as_js)
+void Graph::Export(const char *filename, const bool export_as_js)
 {
 	nlohmann::json data;
 
 	data["node_count"] = node_count;
 
-	if constexpr (!std::is_void_v<T>) {
-		data["nodes"] = nlohmann::json::object();
-		for (int i = 0; i < node_count; ++i) {
-			T* node = GetNode(i);
-			if (node)
-				data["nodes"][std::to_string(i)] = node->Serialize();
-			else
-				data["nodes"][std::to_string(i)] = nullptr;
-		}
+	data["nodes"] = nlohmann::json::object();
+	for (int i = 0; i < node_count; ++i)
+	{
+		Node *node = GetNode(i);
+		if (node)
+			data["nodes"][std::to_string(i)] = node->Serialize();
+		else
+			data["nodes"][std::to_string(i)] = nullptr;
 	}
 
 	data["edges"] = nlohmann::json::object();
-	for (int i = 0; i < node_count; ++i) {
+	for (int i = 0; i < node_count; ++i)
+	{
 		auto neighbors = GetNeighborIndexes(i);
 		nlohmann::json jneighbors = nlohmann::json::array();
 		for (int n : neighbors)
@@ -168,11 +158,11 @@ void Graph<T>::Export(const char* filename, const bool export_as_js)
 		data["edges"][std::to_string(i)] = jneighbors;
 	}
 
-
 	std::ofstream ofs(filename);
-	if (ofs.is_open()) {
+	if (ofs.is_open())
+	{
 		if (export_as_js)
-			ofs << "window.GRAPH_DATA = ";
+			ofs << "window.GRAPH_DANodeA = ";
 		ofs << data.dump();
 		if (export_as_js)
 			ofs << ";";
@@ -180,11 +170,9 @@ void Graph<T>::Export(const char* filename, const bool export_as_js)
 	}
 }
 
-TEMPLATE
-inline void Graph<T>::ExportAndView()
+inline void Graph::ExportAndView()
 {
-	const char* filename = "./export/export.js";
+	const char *filename = "./export/export.js";
 	Export(filename, true);
 	system("start ./export/view_graph.html");
 }
-

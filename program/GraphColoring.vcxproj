@@ -68,6 +68,9 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(SolutionDir)Build</OutDir>
+  </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -87,25 +90,16 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="Experiment.h" />
     <ClInclude Include="Graph.h" />
-    <ClInclude Include="lib/json.hpp" />
     <ClInclude Include="Measure.h" />
-    <ClInclude Include="Node.h" />
-    <ClInclude Include="options.h" />
-    <ClInclude Include="ProblemGenerator.h" />
     <ClInclude Include="ProblemLoader.h" />
-    <ClInclude Include="ResultDatabase.h" />
-    <ClInclude Include="lib/sqlite3.h" />
     <ClInclude Include="StopConditions.h" />
     <ClInclude Include="TabuSearch.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Graph.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="ProblemGenerator.cpp" />
     <ClCompile Include="ProblemLoader.cpp" />
-    <ClCompile Include="ResultDatabase.cpp" />
-    <ClCompile Include="lib/sqlite3.c" />
     <ClCompile Include="TabuSearch.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

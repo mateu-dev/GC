@@ -5,9 +5,8 @@ import {
   getProblems as getAvailableProblems,
   getProblem,
 } from "./problems/save-problems";
-import { mkdir, writeFile } from "fs";
-import path from "path";
 import { writeProblemFile } from "./problems/upload";
+import { launch } from "./launcher";
 
 const app = new Hono();
 const allowedOrigins = new Set(
@@ -47,6 +46,11 @@ app.post("/api/problems/upload", async (c) => {
   const id = await writeProblemFile(file);
   return c.json({ id });
 })
+
+app.get("/api/run/:uid",async (c)=>{
+  const uid = c.req.param("uid");
+  return c.json(await launch(uid));
+});
 
 serve(app);
 console.log("Server started");

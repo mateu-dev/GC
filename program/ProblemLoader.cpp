@@ -2,15 +2,15 @@
 
 #include "ProblemLoader.h"
 
-#include <filesystem>
+#include "Graph.h"
 #include <fstream>
+#include <istream>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 
-#include "Graph.h"
-
-ParsedInput ParseInput(std::istream &input, const std::string &file_path)
+ParsedInput ParseInput(std::istream& input, const std::string& file_path)
 {
 	ParsedInput parsed;
 	std::string line;
@@ -76,7 +76,7 @@ ParsedInput ParseInput(std::istream &input, const std::string &file_path)
 	return parsed;
 }
 
-std::unique_ptr<Graph> Load(const std::string &file_path)
+std::unique_ptr<Graph> Load(const std::string& file_path)
 {
 	ParsedInput parsed;
 
@@ -87,7 +87,7 @@ std::unique_ptr<Graph> Load(const std::string &file_path)
 
 	auto graph = std::make_unique<Graph>(parsed.vertex_count);
 
-	for (const auto &[from, to] : parsed.edges)
+	for (const auto& [from, to] : parsed.edges)
 	{
 		// Both supported formats use DIMACS style 1-based vertex numbers.
 		if (from < 1 || from > parsed.vertex_count || to < 1 || to > parsed.vertex_count)

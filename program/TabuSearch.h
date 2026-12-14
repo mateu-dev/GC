@@ -1,91 +1,63 @@
 #ifndef TABUSEARCH_H
 #define TABUSEARCH_H
 
-#include <chrono>
-#include <memory>
-#include <vector>
+#include "Graph.h"
 #include "StopConditions.h"
+#include <chrono>
 #include <unordered_set>
+#include <vector>
 
 using Coloring = std::vector<int>;
 
-struct RunResult {
-	struct ColoringSnapshot {
-		int initial_color_count;
-		Coloring initial_coloring;
-	};
+class InitialColoringAlgorithm {
+public:
+	virtual void Run(Graph& graph) = 0;
+};
 
-	ColoringSnapshot initial_coloring;
-	ColoringSnapshot final_coloring;
-
-	std::vector<ColoringSnapshot> saved_colorings;
+class GreedyColoring : public InitialColoringAlgorithm {
+public:
+	void Run(Graph& graph) override;
 };
 
 class GCAlgorithmInstance {
-	bool run_finished{ false };
-	RunResult result;
 protected:
 	using Clock = std::chrono::steady_clock;
 
-	std::vector<std::vector<int>> color_lookup;
 	Graph& graph;
+	RunCondition& run_condition;
+	InitialColoringAlgorithm& initial_coloring_algorithm;
 
-	int collisions{ 0 };
-
-	std::unique_ptr<RunCondition> run_condition = std::make_unique<IterationLimitCondition>(1000);
 	std::vector<Coloring> saved_colorings;
 
 
-	GCAlgorithmInstance(Graph& graph) : graph(graph) {
-		const int node_count = graph.GetNodeCount();
-		color_lookup.resize(node_count, std::vector<int>(node_count + 1, 0));
+	GCAlgorithmInstance(Graph& graph, RunCondition& run_condition, InitialColoringAlgorithm& init_col_alg) :
+		graph(graph),
+		run_condition(run_condition),
+		initial_coloring_algorithm(init_col_alg) {
 	}
 	virtual void run() = 0;
-	// Utilities
-	int CalculateCollisions();
-	void ChangeColor(int node_index, int new_color);
 
+	// Utilities
 	int SaveColoring();
 	void RestoreLastColoring();
 	void RestoreColoring(const int& cid);
 
-	int CountColors(const Coloring& coloring) {
+	int CountColors() {
 		std::unordered_set<int> used;
-		used.reserve(coloring.size());
-		for (int c : coloring)
-			used.emplace(c);
+		int size = graph.GetVertexCount();
+		used.reserve(size);
+		for (int i = 0;i < size;i++)
+			used.emplace(graph.GetColor(i));
 
 		return used.size();
+
 	}
 public:
-	void operator ()() {
-		if (run_finished) return;
-
-		collisions = CalculateCollisions();
-		run_condition->Reset();
-
+	int operator ()() {
+		run_condition.Reset();
+		initial_coloring_algorithm.Run(graph);
 		this->run();
-
-		run_finished = true;
-	}
-
-	const RunResult GetRunData() {
-		if (!run_finished) throw "No run completed";
-
-		auto& snapshots = result.saved_colorings;
-		snapshots.reserve(saved_colorings.size());
-		for (int i = 0;i < saved_colorings.size();i++) {
-			Coloring snapshot = saved_colorings[i];
-			snapshots[i] = {
-				CountColors(snapshot),
-				snapshot
-			};
-		}
-
-		result.initial_coloring = snapshots[0];
-		result.final_coloring = snapshots[snapshots.size() - 1];
-
-		return result;
+		return CountColors();
 	}
 };
 
@@ -106,9 +78,8 @@ protected:
 	void run() override;
 
 public:
-	TabuSearch(Graph& graph);
+	TabuSearch(Graph& graph, RunCondition& run_condition, InitialColoringAlgorithm& init_col_alg);
 
-	void GreedyColoring();
 	void RandomColoring();
 	void ReduceColors();
 	int GetUsedColors();

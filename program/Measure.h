@@ -4,7 +4,7 @@
 #include <chrono>
 
 template<typename Unit = std::chrono::milliseconds>
-double MeasureTime(const std::function<void()>& function) {
+double RunDuration(const std::function<void()>& function) {
     using clock = std::chrono::high_resolution_clock;
 
     auto start = clock::now();

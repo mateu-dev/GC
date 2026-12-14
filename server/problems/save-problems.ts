@@ -42,8 +42,9 @@ function refreshProblems() {
 }
 
 export function getProblems() {
-  // refreshProblems();
-  return db.select().from(PROBLEM_METADATA).all();
+  const problemFiles = fs.readdirSync(PROBLEMS_DIRECTORY);
+  const problemMetadata = db.select().from(PROBLEM_METADATA).all();
+  return problemMetadata.filter(p => problemFiles.includes(p.filename));
 }
 
 export function getProblem(uid: string) {

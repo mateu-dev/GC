@@ -3,16 +3,16 @@ import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import Database from "better-sqlite3";
-import type { problems } from "../database/schema.ts";
+import type { PROBLEM_METADATA } from "../server/database/schema.ts";
+import { insertProblemMetadata } from "../server/problems/save-problems.ts"
+import { normalizeDimacs, translateBinaryDimacs } from "./problem-converters.ts";
 
 const PROJECT_ROOT = path.resolve(import.meta.dirname, "..");
 const PROBLEMS_DIRECTORY = path.join(PROJECT_ROOT, "problems");
 const SOURCE_PAGE = "https://mat.tepper.cmu.edu/COLOR/instances.html";
-const DATABASE_PATH = path.resolve(PROJECT_ROOT, process.env.DATABASE_PATH || "run-data.db");
 const DOWNLOAD_CONCURRENCY = 6;
 
-type ProblemRecord = typeof problems.$inferInsert;
+type ProblemRecord = typeof PROBLEM_METADATA.$inferInsert;
 type SourceInstance = {
   href: string;
   filename: string;
@@ -60,122 +60,6 @@ function parseInstanceList(html: string): SourceInstance[] {
   return instances;
 }
 
-function normalizeDimacs(data: Buffer, filename: string): { data: Buffer; vertices: number; edges: number } {
-  const text = data.toString("utf8");
-  let vertices: number | undefined;
-  let declaredEdges: number | undefined;
-  let listedEdges = 0;
-  let lineNumber = 0;
-  const preamble: string[] = [];
-  const edges = new Map<string, [number, number]>();
-
-  for (const line of text.split(/\r?\n/)) {
-    lineNumber++;
-    const trimmed = line.trim();
-    if (!trimmed)
-      continue;
-
-    if (trimmed.startsWith("c") || trimmed.startsWith("#") || trimmed.startsWith("%")) {
-      preamble.push(trimmed);
-      continue;
-    }
-
-    if (/^p\s/.test(trimmed)) {
-      const header = trimmed.match(/^p\s+\S+\s+(\d+)\s+(\d+)\s*$/);
-      if (!header || vertices !== undefined)
-        throw new Error(`Invalid DIMACS header in ${filename} at line ${lineNumber}.`);
-      vertices = Number(header[1]);
-      declaredEdges = Number(header[2]);
-      preamble.push(trimmed);
-      continue;
-    }
-
-    const edge = trimmed.match(/^e\s+(\d+)\s+(\d+)\s*$/);
-    if (!edge || vertices === undefined)
-      throw new Error(`Invalid DIMACS data in ${filename} at line ${lineNumber}.`);
-    const from = Number(edge[1]);
-    const to = Number(edge[2]);
-    if (from < 1 || from > vertices || to < 1 || to > vertices)
-      throw new Error(`Edge endpoint is outside the vertex range in ${filename} at line ${lineNumber}.`);
-    listedEdges++;
-    const first = Math.min(from, to);
-    const second = Math.max(from, to);
-    edges.set(`${first}:${second}`, [first, second]);
-  }
-
-  if (vertices === undefined || declaredEdges === undefined || vertices < 1)
-    throw new Error(`Missing or invalid DIMACS problem header in ${filename}.`);
-  if (listedEdges !== declaredEdges)
-    throw new Error(`DIMACS edge count mismatch in ${filename}: header says ${declaredEdges}, found ${listedEdges}.`);
-
-  const normalizedEdges = [...edges.values()]
-    .sort(([firstA, secondA], [firstB, secondB]) => secondA - secondB || firstA - firstB);
-  const headerIndex = preamble.findIndex(line => /^p\s/.test(line));
-  preamble[headerIndex] = preamble[headerIndex].replace(
-    /^(\s*p\s+\S+\s+\d+\s+)\d+/,
-    (_match, header: string) => `${header}${normalizedEdges.length}`,
-  );
-  const edgeLines = normalizedEdges.map(([first, second]) => `e ${second} ${first}\n`).join("");
-  return {
-    data: Buffer.from(`${preamble.join("\n")}\n${edgeLines}`, "utf8"),
-    vertices,
-    edges: normalizedEdges.length,
-  };
-}
-
-function translateBinaryDimacs(data: Buffer, filename: string): Buffer {
-  const lineEnd = data.indexOf(0x0a);
-  if (lineEnd < 0)
-    throw new Error(`Missing binary DIMACS preamble length in ${filename}.`);
-
-  const lengthText = data.subarray(0, lineEnd).toString("ascii").trim();
-  if (!/^\d+$/.test(lengthText))
-    throw new Error(`Invalid binary DIMACS preamble length in ${filename}.`);
-  const preambleLength = Number(lengthText);
-  const preambleStart = lineEnd + 1;
-  const blockStart = preambleStart + preambleLength;
-  if (!Number.isSafeInteger(preambleLength) || blockStart > data.length)
-    throw new Error(`Truncated binary DIMACS preamble in ${filename}.`);
-
-  const preamble = data.subarray(preambleStart, blockStart).toString("utf8");
-  const header = preamble.match(/(?:^|\r?\n)p\s+\S+\s+(\d+)\s+(\d+)\s*(?:\r?\n|$)/);
-  if (!header)
-    throw new Error(`Missing DIMACS problem header in binary preamble for ${filename}.`);
-  const vertices = Number(header[1]);
-  const declaredEdges = Number(header[2]);
-  if (!Number.isSafeInteger(vertices) || vertices < 1)
-    throw new Error(`Invalid vertex count in binary preamble for ${filename}.`);
-
-  let offset = blockStart;
-  let actualEdges = 0;
-  const edgeLines: string[] = [];
-  for (let row = 0; row < vertices; row++) {
-    const rowBytes = Math.floor((row + 8) / 8);
-    if (offset + rowBytes > data.length)
-      throw new Error(`Truncated binary DIMACS adjacency block in ${filename}.`);
-
-    for (let column = 0; column <= row; column++) {
-      const byte = data[offset + Math.floor(column / 8)];
-      const mask = 0x80 >> (column & 7);
-      if ((byte & mask) !== 0) {
-        edgeLines.push(`e ${row + 1} ${column + 1}\n`);
-        actualEdges++;
-      }
-    }
-    offset += rowBytes;
-  }
-
-  // Some legacy binary preambles count both directions; DIMACS edge records list each undirected edge once.
-  if (declaredEdges !== actualEdges && declaredEdges !== actualEdges * 2)
-    throw new Error(`Binary DIMACS edge count mismatch in ${filename}: header says ${declaredEdges}, decoded ${actualEdges}.`);
-  const correctedPreamble = preamble.replace(
-    /(^|\r?\n)(p\s+\S+\s+\d+\s+)\d+(?=[ \t]*(?:\r?\n|$))/m,
-    (_match, lineStart: string, header: string) => `${lineStart}${header}${actualEdges}`,
-  );
-  const normalizedPreamble = correctedPreamble.endsWith("\n") ? correctedPreamble : `${correctedPreamble}\n`;
-  return Buffer.from(normalizedPreamble + edgeLines.join(""), "utf8");
-}
-
 async function downloadInstance(instance: SourceInstance, stagingDirectory: string): Promise<StagedProblem> {
   const response = await fetch(new URL(instance.href, SOURCE_PAGE));
   if (!response.ok)
@@ -208,7 +92,7 @@ async function downloadInstance(instance: SourceInstance, stagingDirectory: stri
     stagedPath,
     record: {
       filename,
-      hash: createHash("sha256").update(normalized).digest("hex"),
+      uid: createHash("sha256").update(normalized).digest("hex"),
       vertices: dimensions.vertices,
       edges: dimensions.edges,
       optimal_result: instance.optimalResult,
@@ -238,41 +122,11 @@ async function main(): Promise<void> {
     }
 
     await mkdir(PROBLEMS_DIRECTORY, { recursive: true });
-    for (const problem of staged)
+    for (const problem of staged) {
       await copyFile(problem.stagedPath, path.join(PROBLEMS_DIRECTORY, path.basename(problem.record.filename)));
-
-    const sqlite = new Database(DATABASE_PATH, { fileMustExist: true });
-    try {
-      sqlite.exec(`
-        CREATE TABLE IF NOT EXISTS problems (
-          filename TEXT PRIMARY KEY NOT NULL,
-          hash TEXT NOT NULL UNIQUE,
-          vertices INTEGER NOT NULL,
-          edges INTEGER NOT NULL,
-          optimal_result INTEGER
-        )
-      `);
-
-      const upsert = sqlite.prepare(`
-        INSERT INTO problems (filename, hash, vertices, edges, optimal_result)
-        VALUES (@filename, @hash, @vertices, @edges, @optimal_result)
-        ON CONFLICT(filename) DO UPDATE SET
-          hash = excluded.hash,
-          vertices = excluded.vertices,
-          edges = excluded.edges,
-          optimal_result = excluded.optimal_result
-      `);
-      const saveProblems = sqlite.transaction((records: ProblemRecord[]) => {
-        for (const record of records)
-          upsert.run(record);
-      });
-      saveProblems(staged.map(problem => problem.record));
-    } finally {
-      sqlite.close();
+      insertProblemMetadata(problem.record.filename, problem.record.optimal_result, `Automatic import from ${SOURCE_PAGE}`);
     }
-
     console.log(`Imported ${staged.length} DIMACS problem files into ${PROBLEMS_DIRECTORY}.`);
-    console.log(`Database: ${DATABASE_PATH}`);
   } finally {
     await rm(stagingDirectory, { recursive: true, force: true });
   }

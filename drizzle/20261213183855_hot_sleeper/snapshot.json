@@ -1,9 +1,9 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "6c4fedec-7c11-44f9-932c-0a9f6211d3a4",
+  "id": "4c65d8d6-abd5-43cd-a863-ac63e884273d",
   "prevIds": [
-    "3d51f511-0268-453b-998c-1c4ea2594076"
+    "00000000-0000-0000-0000-000000000000"
   ],
   "ddl": [
     {
@@ -12,7 +12,7 @@
     },
     {
       "table": "problem_metadata",
-      "name": "hash",
+      "name": "uid",
       "type": "text",
       "notNull": false,
       "autoincrement": false,
@@ -27,6 +27,16 @@
       "notNull": false,
       "autoincrement": false,
       "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "problem_metadata",
+      "name": "origin",
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": "'Unknown'",
       "generated": null,
       "entityType": "columns"
     },
@@ -62,25 +72,45 @@
     },
     {
       "table": "problem_metadata",
+      "name": "createdAt",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "problem_metadata",
+      "name": "updatedAt",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "problem_metadata",
       "name": "problem_metadata_pk",
       "columns": [
-        "hash"
+        "uid"
       ],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "problem_metadata",
-      "name": "problems_hash_unique",
+      "name": "problem_metadata_uid_unique",
       "columns": [
-        "hash"
+        "uid"
       ],
       "nameExplicit": false,
       "entityType": "uniques"
     },
     {
       "table": "problem_metadata",
-      "name": "problems_filename_unique",
+      "name": "problem_metadata_filename_unique",
       "columns": [
         "filename"
       ],
@@ -88,7 +118,5 @@
       "entityType": "uniques"
     }
   ],
-  "renames": [
-    "problems->problem_metadata"
-  ]
+  "renames": []
 }

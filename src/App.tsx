@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Dashboard } from "./components/Dashboard";
-import { ClipboardList, Cog, Globe, Trophy } from "lucide-react";
+import {  Cog, FileBox, Globe, Trophy } from "lucide-react";
 import { cl } from "./util";
 import { Problems } from "./components/Problems";
 
@@ -12,7 +12,7 @@ const PAGES = [
   },
   {
     name: "PROBLEMS",
-    icon: <ClipboardList />,
+    icon: <FileBox />,
     component: <Problems/>,
   },
   {

@@ -3,31 +3,46 @@ import { db } from "../database/index";
 import { PROBLEM_METADATA } from "../database/schema";
 import fs from "fs";
 import path from "path";
+import { createHash } from "crypto";
+import { parseCol } from "./parser";
+import { PROBLEMS_DIRECTORY } from ".";
 
-const PROBLEMS_DIRECTORY = path.join(process.cwd(), "./problems");
+
+export function insertProblemMetadata(filename: string, optimum?: number | null, origin?: string): string {
+  const name = filename.split("/").at(-1)!;
+  const absolutePath = path.join(PROBLEMS_DIRECTORY, name);
+  const content = fs.readFileSync(absolutePath, "utf-8")
+  const stats = parseCol(content);
+  const hash = createHash("sha256").update(content).digest("hex");
+  db.insert(PROBLEM_METADATA).values({
+    uid: hash,
+    filename: name,
+
+    vertices: stats.vertexCount,
+    edges: stats.edgeCount,
+    optimal_result: optimum,
+
+    origin,
+
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  }).onConflictDoNothing().run()
+
+  return hash;
+}
 
 function refreshProblems() {
   const problem_files = fs
     .readdirSync(PROBLEMS_DIRECTORY)
     .filter((e) => !e.startsWith("."));
-  const problem_metadata = db.select().from(PROBLEM_METADATA).all();
 
-  const meta_filenames = problem_metadata.map(
-    (e) => e.filename.split("/").at(-1)!,
-  );
-
-  const missing_files = problem_files.filter(
-    (e) => !meta_filenames.includes(e),
-  );
-  const missing_meta = meta_filenames.filter((e) => !problem_files.includes(e));
-
-  if (missing_files.length == 0 && missing_meta.length == 0) return;
-
-  console.warn(missing_files, missing_meta);
+  for (const file of problem_files) {
+    insertProblemMetadata(file)
+  }
 }
 
 export function getProblems() {
-  refreshProblems();
+  // refreshProblems();
   return db.select().from(PROBLEM_METADATA).all();
 }
 
@@ -43,7 +58,7 @@ export function getProblem(uid: string) {
   return {
     metadata,
     content: fs.readFileSync(
-      path.join(process.cwd(), metadata.filename),
+      path.join(PROBLEMS_DIRECTORY, metadata.filename),
       "utf-8",
     ),
   };

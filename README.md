@@ -23,6 +23,10 @@ Run `npm run import:problems` to download the instances listed on the [DIMACS gr
 
 The importer creates the `problems` table from `database/schema.ts`'s current shape if it is missing; existing tables and data are left intact. Set `DATABASE_PATH` to use a different existing SQLite database.
 
+Run `npm run convert:problem` to convert `problems/gc_1000.txt` to `problems/gc_1000.col`. To convert another edge-list text file, pass its path and optionally an output path: `npm run convert:problem -- input.txt output.col`. The text format uses the first non-empty line for the vertex count, followed by one undirected edge (`vertex vertex`) per line. The exported `convertEdgeListToDimacs`, `normalizeDimacs`, and `translateBinaryDimacs` functions in `scripts/problem-converters.ts` are also available for use from other TypeScript scripts.
+
+Uploads accept `.txt`, `.col`, and `.col.b` files. Text and binary uploads are converted to validated `.col` files before they are saved; `.col` uploads are validated and normalized as well.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

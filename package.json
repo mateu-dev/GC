@@ -8,6 +8,7 @@
     "dev-server": "tsx watch ./server/index.ts",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "convert:problem": "tsx scripts/convert-problem.ts",
     "import:problems": "tsx scripts/import-problems.ts",
     "preview": "vite preview",
     "db:generate": "drizzle-kit generate",
@@ -20,6 +21,7 @@
     "hono": "^5.0.2",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
+    "react-call": "^2.0.2",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {

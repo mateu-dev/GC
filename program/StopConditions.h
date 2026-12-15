@@ -11,6 +11,8 @@ public:
 
 	virtual void IterationCompleted() {};
 	virtual void ImprovementFound() {};
+
+	virtual const char* GetName() const = 0;
 };
 
 class TimeLimitCondition : public RunCondition {
@@ -31,6 +33,8 @@ public:
 		start_time = std::chrono::steady_clock::now();
 		end_time = start_time + limit;
 	}
+
+	const char* GetName() const override { return "TIME_LIMIT"; }
 };
 
 class IterationLimitCondition :public RunCondition {
@@ -57,4 +61,6 @@ public:
 	void ImprovementFound() override {
 		current_iteration = 0;
 	}
+
+	const char* GetName() const override { return "ITER_LIMIT"; }
 };

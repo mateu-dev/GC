@@ -90,7 +90,9 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="ColoringHistory.h" />
     <ClInclude Include="Graph.h" />
+    <ClInclude Include="InitialColoring.h" />
     <ClInclude Include="Measure.h" />
     <ClInclude Include="ProblemLoader.h" />
     <ClInclude Include="StopConditions.h" />

@@ -1,22 +1,20 @@
 #ifndef TABUSEARCH_H
 #define TABUSEARCH_H
 
+#include "ColoringHistory.h"
 #include "Graph.h"
+#include "InitialColoring.h"
+#include "Measure.h"
 #include "StopConditions.h"
 #include <chrono>
-#include <unordered_set>
-#include <vector>
 
-using Coloring = std::vector<int>;
+struct RunAnalytics {
+	const char* limit_condition;
 
-class InitialColoringAlgorithm {
-public:
-	virtual void Run(Graph& graph) = 0;
-};
-
-class GreedyColoring : public InitialColoringAlgorithm {
-public:
-	void Run(Graph& graph) override;
+	const char* initial_coloring_algorithm;
+	int initial_color_count = -1;
+	double initial_coloring_time_ns;
+	int initial_coloring_collisions = -1;
 };
 
 class GCAlgorithmInstance {
@@ -27,13 +25,13 @@ protected:
 	RunCondition& run_condition;
 	InitialColoringAlgorithm& initial_coloring_algorithm;
 
-	std::vector<Coloring> saved_colorings;
-
+	ColoringHistory coloring_history;
 
 	GCAlgorithmInstance(Graph& graph, RunCondition& run_condition, InitialColoringAlgorithm& init_col_alg) :
 		graph(graph),
 		run_condition(run_condition),
 		initial_coloring_algorithm(init_col_alg) {
+		analytics.initial_coloring_algorithm = initial_coloring_algorithm.GetName();
 	}
 	virtual void run() = 0;
 
@@ -41,23 +39,19 @@ protected:
 	int SaveColoring();
 	void RestoreLastColoring();
 	void RestoreColoring(const int& cid);
-
-	int CountColors() {
-		std::unordered_set<int> used;
-		int size = graph.GetVertexCount();
-		used.reserve(size);
-		for (int i = 0;i < size;i++)
-			used.emplace(graph.GetColor(i));
-
-		return used.size();
-
-	}
 public:
+	RunAnalytics analytics;
+
 	int operator ()() {
+		analytics.limit_condition = run_condition.GetName();
 		run_condition.Reset();
-		initial_coloring_algorithm.Run(graph);
+		analytics.initial_coloring_time_ns = RunDuration<std::chrono::nanoseconds>([&]() {
+			initial_coloring_algorithm.Run(graph);
+			});
+		analytics.initial_color_count = graph.GetColorCount();
+		analytics.initial_coloring_collisions = graph.GetCollisions();
 		this->run();
-		return CountColors();
+		return graph.GetColorCount();
 	}
 };
 
@@ -71,7 +65,6 @@ class TabuSearch : public GCAlgorithmInstance {
 	double max_time_between{ 0.0 };
 
 	// Helper methods
-	void RemapColors();
 	bool TabuCore();
 
 protected:
@@ -85,6 +78,7 @@ public:
 	int GetUsedColors();
 	int GetMaxIterBetween() const;
 	double GetMaxTimeBetween() const;
+	const ColoringHistory& GetColoringHistory() const { return coloring_history; }
 };
 
 #endif // TABUSEARCH_H

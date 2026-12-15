@@ -63,6 +63,6 @@ export async function launch(uid: string) {
     const output = parseOutput(result.stdout);
     return {
         output,
-        total_time: result.elapsedMs
+        total_time_ns: Math.round(result.elapsedMs * 1000_000)
     }
 }

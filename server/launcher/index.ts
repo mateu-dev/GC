@@ -36,7 +36,25 @@ async function runProgram(executable: string, args: string[] = []) {
     };
 }
 
-function parseOutput(stdout: string) {
+type ProgramOutput = {
+    problem: string,
+    vert_count: number,
+    load_time: number,
+
+    limit_condition: string,
+    initial_algorithm: string,
+    initial_algorithm_time: number,
+    initial_result: number,
+    initial_collisions: number,
+
+    total_time: number,
+    final_result: number,
+    final_collisions: number,
+
+    snapshots: number[][],
+}
+
+function parseOutput(stdout: string): ProgramOutput {
     const values: Record<string, string> = {};
 
     for (const line of stdout.split(/\r?\n/)) {
@@ -47,10 +65,30 @@ function parseOutput(stdout: string) {
         }
     }
 
-    return values;
+    const output: ProgramOutput = {
+        problem: values.PROBLEM,
+        vert_count: parseInt(values.VERT_COUNT),
+        load_time: Math.round(Number(values.LOAD_TIME_NS)),
+
+        limit_condition: values.ALGORITHM_LIMIT_CONDITION,
+        initial_algorithm: values.INITIAL_COLORING_ALGORITHM,
+        initial_algorithm_time: Math.round(Number(values.INITIAL_COLORING_TIME_NS)),
+        initial_result: parseInt(values.INITIAL_RESULT),
+        initial_collisions: parseInt(values.INITIAL_COLLISIONS),
+
+        total_time: Math.round(Number(values.TOTAL_ALGORITHM_TIME_NS)),
+        final_result: parseInt(values.FINAL_RESULT),
+        final_collisions: parseInt(values.FINAL_COLLISIONS),
+
+        snapshots: JSON.parse(values.SNAPSHOTS)
+    }
+
+    return output;
 }
 
-export async function launch(uid: string) {
+type InitalColoringAlgorithm = { name: "greedy" } | { name: "random", seed?: number }
+
+export async function launch(uid: string, init_algo: InitalColoringAlgorithm) {
     const problemMeta = db
         .select({ filepath: PROBLEM_METADATA.filename })
         .from(PROBLEM_METADATA)
@@ -59,10 +97,10 @@ export async function launch(uid: string) {
 
     const problemPath = path.join(PROBLEMS_DIRECTORY, problemMeta);
 
-    const result = await runProgram(PROGRAM_PATH, [problemPath]);
+    const result = await runProgram(PROGRAM_PATH, [problemPath, ...Object.values(init_algo), "time", "30"]);
     const output = parseOutput(result.stdout);
     return {
-        output,
-        total_time_ns: Math.round(result.elapsedMs * 1000_000)
+        total_time_ns: Math.round(result.elapsedMs * 1000_000),
+        output
     }
 }

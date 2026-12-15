@@ -47,9 +47,11 @@ app.post("/api/problems/upload", async (c) => {
   return c.json({ id });
 })
 
-app.get("/api/run/:uid",async (c)=>{
-  const uid = c.req.param("uid");
-  return c.json(await launch(uid));
+app.post("/api/run", async (c) => {
+  const body = await c.req.parseBody();
+  const problems = JSON.parse(body["problems"] as string);
+
+  return c.json(await launch(problems[0], { name: "random", seed: -1 }));
 });
 
 serve(app);

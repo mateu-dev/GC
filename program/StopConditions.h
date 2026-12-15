@@ -1,8 +1,9 @@
 #pragma once
 
+#include "IInterchangeable.h"
 #include <chrono>
 
-class RunCondition {
+class RunCondition : public IInterchangeable {
 public:
 	virtual bool ShouldContinue() const = 0;
 
@@ -21,6 +22,10 @@ class TimeLimitCondition : public RunCondition {
 	std::chrono::steady_clock::time_point end_time;
 
 public:
+	TimeLimitCondition(int time) : limit(std::chrono::seconds(time)) {
+		Reset();
+	}
+
 	TimeLimitCondition(std::chrono::steady_clock::duration limit) : limit(limit) {
 		Reset();
 	}

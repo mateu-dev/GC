@@ -92,9 +92,11 @@
   <ItemGroup>
     <ClInclude Include="ColoringHistory.h" />
     <ClInclude Include="Graph.h" />
+    <ClInclude Include="IInterchangeable.h" />
     <ClInclude Include="InitialColoring.h" />
     <ClInclude Include="Measure.h" />
     <ClInclude Include="ProblemLoader.h" />
+    <ClInclude Include="Registry.h" />
     <ClInclude Include="StopConditions.h" />
     <ClInclude Include="TabuSearch.h" />
   </ItemGroup>
@@ -102,6 +104,7 @@
     <ClCompile Include="Graph.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="ProblemLoader.cpp" />
+    <ClCompile Include="RegistrySmoke.cpp" />
     <ClCompile Include="TabuSearch.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

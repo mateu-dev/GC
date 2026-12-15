@@ -1,11 +1,13 @@
 #pragma once
 #include "Graph.h"
+#include "IInterchangeable.h"
 #include <cstdlib>
 #include <ctime>
 #include <vector>
 
-class InitialColoringAlgorithm {
+class InitialColoringAlgorithm : public IInterchangeable {
 public:
+	virtual ~InitialColoringAlgorithm() = default;
 	virtual constexpr const char* GetName() = 0;
 	virtual void Run(Graph& graph) = 0;
 };
@@ -48,12 +50,15 @@ public:
 
 class RandomColoring : public InitialColoringAlgorithm {
 public:
+	RandomColoring(int seed) {
+		srand(seed < 0 ? time(NULL) : seed);
+	}
+
 	constexpr const char* GetName() override {
 		return "RANDOM";
 	}
 
 	void Run(Graph& graph) override {
-		srand(time(NULL));
 		int node_count = graph.GetVertexCount();
 
 		if (node_count == 0) {

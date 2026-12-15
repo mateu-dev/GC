@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Dashboard } from "./components/Dashboard";
-import {  Cog, FileBox, Globe, Trophy } from "lucide-react";
+import { Cog, FileBox, Globe, Play, Trophy } from "lucide-react";
 import { cl } from "./util";
 import { Problems } from "./components/Problems";
+import { Launcher } from "./components/Launcher";
 
 const PAGES = [
   {
@@ -11,16 +12,22 @@ const PAGES = [
     component: <Dashboard />,
   },
   {
-    name: "PROBLEMS",
-    icon: <FileBox />,
-    component: <Problems/>,
+    name: "LAUNCH",
+    icon: <Play />,
+    component: <Launcher />,
   },
   {
-    name: "RUNS",
+    name: "PREVIOUS RUNS",
     icon: <Trophy />,
     component: <></>,
-  },{
-    name: "Algorithm",
+  },
+  {
+    name: "PROBLEMS",
+    icon: <FileBox />,
+    component: <Problems />,
+  },
+  {
+    name: "ALGORITHM",
     icon: <Cog />,
     component: <></>,
   },

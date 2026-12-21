@@ -2,22 +2,23 @@ import path from "path";
 import { db } from "../database";
 import {
   ALGORITHM_RUNS,
-  PARAMETER_CONFIGURATIONS,
   PROBLEM_METADATA,
 } from "../database/schema";
 import { PROBLEMS_DIRECTORY } from "../problems";
-import { and, eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { spawn } from "node:child_process";
 import { performance } from "node:perf_hooks";
+import type {
+  InitialColoringAlgorithm,
+  LimitCondition,
+} from "../launcher-req";
 import {
   getRun,
   getRunSignal,
   MAX_RUN_PARALLELISM,
   updateRun,
-  type InitialColoringAlgorithm,
   type ProgramOutput,
   type Run,
-  type RunCondition,
   type RunProblemResult,
 } from "./manager";
 
@@ -162,50 +163,10 @@ function saveCompletedResult(
     );
   }
 
-  const conditionParam =
-    run.condition.name === "time"
-      ? run.condition.seconds
-      : run.condition.iterations;
-  const initialAlgorithmParam =
-    run.initialAlgorithm.name === "random" ? run.initialAlgorithm.seed : null;
-
-  db.insert(PARAMETER_CONFIGURATIONS)
-    .values({
-      condition: run.condition.name,
-      condition_param: conditionParam,
-      init_algorithm: run.initialAlgorithm.name,
-      init_algorithm_param: initialAlgorithmParam,
-      tabu_length: run.tabu_length,
-    })
-    .onConflictDoNothing()
-    .run();
-
-  const configuration = db
-    .select({ uid: PARAMETER_CONFIGURATIONS.uid })
-    .from(PARAMETER_CONFIGURATIONS)
-    .where(
-      and(
-        eq(PARAMETER_CONFIGURATIONS.condition, run.condition.name),
-        eq(PARAMETER_CONFIGURATIONS.condition_param, conditionParam),
-        eq(PARAMETER_CONFIGURATIONS.init_algorithm, run.initialAlgorithm.name),
-        initialAlgorithmParam === null
-          ? isNull(PARAMETER_CONFIGURATIONS.init_algorithm_param)
-          : eq(
-              PARAMETER_CONFIGURATIONS.init_algorithm_param,
-              initialAlgorithmParam,
-            ),
-        eq(PARAMETER_CONFIGURATIONS.tabu_length, run.tabu_length),
-      ),
-    )
-    .get();
-  if (!configuration) {
-    throw new Error("Unable to find or create the run parameter configuration.");
-  }
-
   db.insert(ALGORITHM_RUNS)
     .values({
       problem: result.problem,
-      config: configuration.uid,
+      config: run.configUid,
       init_colors: output.initial_result,
       init_colisions: output.initial_collisions,
       init_duration: output.initial_algorithm_time,
@@ -219,7 +180,7 @@ function saveCompletedResult(
 export async function launch(
   uid: string,
   initialAlgorithm: InitialColoringAlgorithm,
-  condition: RunCondition,
+  condition: LimitCondition,
   tabu_length: number,
   signal: AbortSignal,
 ) {

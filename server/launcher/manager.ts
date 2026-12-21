@@ -1,4 +1,5 @@
 import { availableParallelism } from "node:os";
+import type { InitialColoringAlgorithm, LimitCondition, SimpleRunConfig } from "../launcher-req";
 
 export const MAX_RUN_PARALLELISM = Math.max(1, availableParallelism());
 
@@ -36,8 +37,9 @@ export type RunStatus =
 export type Run = {
   id: string;
   problems: string[];
+  configUid: number;
   initialAlgorithm: InitialColoringAlgorithm;
-  condition: RunCondition;
+  condition: LimitCondition;
   status: RunStatus;
   tabu_length: number;
   pushResults: boolean;
@@ -59,18 +61,18 @@ const abortControllers = new Map<string, AbortController>();
 
 export function createRun(
   problems: string[],
-  initialAlgorithm: InitialColoringAlgorithm,
-  condition: RunCondition,
-  tabu_length: number = 10,
+  resolvedConfig: { uid: number; config: SimpleRunConfig },
   pushResults: boolean = false,
 ): Run {
   const id = crypto.randomUUID();
+  const config = resolvedConfig.config;
   const run: Run = {
     id,
     problems,
-    initialAlgorithm,
-    condition,
-    tabu_length,
+    configUid: resolvedConfig.uid,
+    initialAlgorithm: config.init_algorithm,
+    condition: config.limit_condition,
+    tabu_length: config.tabu_length,
     pushResults,
     status: "queued",
     completedCount: 0,

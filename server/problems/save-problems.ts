@@ -31,16 +31,6 @@ export function insertProblemMetadata(filename: string, optimum?: number | null,
   return hash;
 }
 
-function refreshProblems() {
-  const problem_files = fs
-    .readdirSync(PROBLEMS_DIRECTORY)
-    .filter((e) => !e.startsWith("."));
-
-  for (const file of problem_files) {
-    insertProblemMetadata(file)
-  }
-}
-
 export function getProblems() {
   const problemFiles = fs.readdirSync(PROBLEMS_DIRECTORY);
   const problemMetadata = db.select().from(PROBLEM_METADATA).all();

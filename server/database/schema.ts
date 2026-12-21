@@ -1,5 +1,5 @@
-import { sql } from "drizzle-orm";
 import { int, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import type { InitialColoringAlgorithm, LimitCondition } from "../launcher-req";
 
 export const PROBLEM_METADATA = sqliteTable("problem_metadata", {
   uid: text().primaryKey().notNull().unique(),
@@ -24,11 +24,15 @@ export const PARAMETER_CONFIGURATIONS = sqliteTable(
   {
     uid: int().primaryKey({ autoIncrement: true }).notNull().unique(),
 
-    condition: text().notNull(),
-    condition_param: int(),
+    init_algorithm_type: text().notNull(),
+    init_algorithm_config: text({ mode: "json" })
+      .notNull()
+      .$type<InitialColoringAlgorithm>(),
 
-    init_algorithm: text().notNull(),
-    init_algorithm_param: int(),
+    condition_type: text().notNull(),
+    condition_config: text({ mode: "json" })
+      .notNull()
+      .$type<LimitCondition>(),
 
     tabu_length: int().notNull(),
 
@@ -41,10 +45,8 @@ export const PARAMETER_CONFIGURATIONS = sqliteTable(
   },
   (table) => [
     uniqueIndex("config_parameters_unique").on(
-      table.condition,
-      sql`ifnull(${table.condition_param}, -2147483649)`,
-      table.init_algorithm,
-      sql`ifnull(${table.init_algorithm_param}, -2147483649)`,
+      table.condition_config,
+      table.init_algorithm_config,
       table.tabu_length,
     ),
   ],

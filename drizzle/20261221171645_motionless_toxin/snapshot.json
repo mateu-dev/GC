@@ -1,13 +1,17 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "750e858b-b156-4139-bebe-6a4e9ed23b55",
+  "id": "d270b751-60a1-4711-8d98-06b30f1d326e",
   "prevIds": [
-    "4c65d8d6-abd5-43cd-a863-ac63e884273d"
+    "00000000-0000-0000-0000-000000000000"
   ],
   "ddl": [
     {
       "name": "runs",
+      "entityType": "tables"
+    },
+    {
+      "name": "config",
       "entityType": "tables"
     },
     {
@@ -16,7 +20,7 @@
     },
     {
       "table": "runs",
-      "name": "id",
+      "name": "uid",
       "type": "integer",
       "notNull": false,
       "autoincrement": true,
@@ -28,7 +32,17 @@
       "table": "runs",
       "name": "problem",
       "type": "text",
-      "notNull": false,
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "runs",
+      "name": "config",
+      "type": "integer",
+      "notNull": true,
       "autoincrement": false,
       "default": null,
       "generated": null,
@@ -96,56 +110,6 @@
     },
     {
       "table": "runs",
-      "name": "condition",
-      "type": "text",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "runs",
-      "name": "condition_param",
-      "type": "integer",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "runs",
-      "name": "init_algorithm",
-      "type": "text",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "runs",
-      "name": "init_algorithm_param",
-      "type": "integer",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "runs",
-      "name": "tabu_length",
-      "type": "integer",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "runs",
       "name": "createdAt",
       "type": "integer",
       "notNull": true,
@@ -156,6 +120,86 @@
     },
     {
       "table": "runs",
+      "name": "updatedAt",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "config",
+      "name": "uid",
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": true,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "config",
+      "name": "init_algorithm_type",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "config",
+      "name": "init_algorithm_config",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "config",
+      "name": "condition_type",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "config",
+      "name": "condition_config",
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "config",
+      "name": "tabu_length",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "config",
+      "name": "createdAt",
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "config",
       "name": "updatedAt",
       "type": "integer",
       "notNull": true,
@@ -245,6 +289,28 @@
       "entityType": "columns"
     },
     {
+      "table": "config",
+      "name": "config_parameters_unique",
+      "columns": [
+        {
+          "value": "condition_config",
+          "isExpression": false
+        },
+        {
+          "value": "init_algorithm_config",
+          "isExpression": false
+        },
+        {
+          "value": "tabu_length",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "origin": "manual",
+      "entityType": "indexes"
+    },
+    {
       "table": "runs",
       "name": "fk_runs_problem_problem_metadata_uid_fk",
       "columns": [
@@ -261,9 +327,33 @@
     },
     {
       "table": "runs",
+      "name": "fk_runs_config_config_uid_fk",
+      "columns": [
+        "config"
+      ],
+      "tableTo": "config",
+      "columnsTo": [
+        "uid"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "entityType": "fks"
+    },
+    {
+      "table": "runs",
       "name": "runs_pk",
       "columns": [
-        "id"
+        "uid"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "table": "config",
+      "name": "config_pk",
+      "columns": [
+        "uid"
       ],
       "nameExplicit": false,
       "entityType": "pks"
@@ -279,9 +369,18 @@
     },
     {
       "table": "runs",
-      "name": "runs_id_unique",
+      "name": "runs_uid_unique",
       "columns": [
-        "id"
+        "uid"
+      ],
+      "nameExplicit": false,
+      "entityType": "uniques"
+    },
+    {
+      "table": "config",
+      "name": "config_uid_unique",
+      "columns": [
+        "uid"
       ],
       "nameExplicit": false,
       "entityType": "uniques"

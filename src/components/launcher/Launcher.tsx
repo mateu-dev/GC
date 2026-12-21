@@ -37,42 +37,47 @@ const DEFAULT_CONFIG: Config = {
 };
 
 function InitAlgorithmInput({
-  initialValue,
+  value,
   onChange,
 }: {
-  initialValue?: InitialColoringAlgorithm;
+  value: InitialColoringAlgorithm;
   onChange?: (val: InitialColoringAlgorithm) => void;
-}): JSX.Element {
-  const [config, setConfig] = useState<InitialColoringAlgorithm>(
-    initialValue ?? DEFAULT_INIT_ALGORITHM_CONFIG,
-  );
-
-  useEffect(() => onChange?.(config), [config, onChange]);
-
+} = { value: DEFAULT_INIT_ALGORITHM_CONFIG }): JSX.Element {
   return (
-    <div className="w-full flex gap-2 items-center">
-      <p className="flex gap-4">
+    <div className="w-full grid grid-rows-[repeat(2,min-content)] grid-cols-3 gap-x-4 gap-y-0.5 items-center">
+      <p className="flex gap-4 row-span-2">
         <FileChartColumnIncreasing />
         INITIAL COLORING:
       </p>
+      <div className="text-xs text-gray-600">ALGORITHM</div>
+      <div className="text-xs text-gray-600">PARAMETER</div>
       <select
-        value={config.name}
+        className="border border-gray-800 rounded px-2 py-0.5 bg-gray-800/30"
+        value={value.name}
         onChange={(e) => {
-          const name = e.currentTarget
-            .value as InitialColoringAlgorithm["name"];
-          setConfig(name === "random" ? { name, seed: -1 } : { name });
+          if (e.target.value === "greedy") {
+            onChange?.({ name: "greedy" });
+          } else {
+            onChange?.({ name: "random", seed: -1 });
+          }
         }}
       >
         <option value="greedy">GREEDY</option>
         <option value="random">RANDOM</option>
       </select>
-      {config.name === "random" && (
+      {value.name === "random" && (
         <input
+          className="border border-gray-800 rounded px-2 py-0.5 bg-gray-800/30"
           type="number"
-          value={config.seed}
-          onChange={(e) =>
-            setConfig((c) => ({ ...c, seed: Number(e.currentTarget.value) }))
-          }
+          step={1}
+          placeholder="SEED"
+          value={value.seed}
+          onChange={(e) => {
+            const seed = Number(e.currentTarget.value);
+            if (Number.isInteger(seed)) {
+              onChange?.({ ...value, seed });
+            }
+          }}
         />
       )}
     </div>
@@ -80,75 +85,113 @@ function InitAlgorithmInput({
 }
 
 function LimitInput({
-  initialValue,
+  value,
   onChange,
 }: {
-  initialValue?: LimitCondition;
+  value: LimitCondition;
   onChange?: (val: LimitCondition) => void;
-}): JSX.Element {
-  const [config, setConfig] = useState<LimitCondition>(
-    initialValue ?? DEFAULT_LIMIT_CONFIG,
-  );
-
-  useEffect(() => onChange?.(config), [config, onChange]);
-
+} = { value: DEFAULT_LIMIT_CONFIG }): JSX.Element {
   return (
-    <div className="w-full flex gap-2 items-center">
-      <p className="flex gap-4">
+    <div className="w-full grid grid-rows-[repeat(2,min-content)] grid-cols-3 gap-x-4 gap-y-0.5 items-center">
+      <p className="flex gap-4 row-span-2">
         <RotateCwClock />
         RUN LIMIT:
       </p>
+      <div className="text-xs text-gray-600">CONDITION</div>
+      <div className="text-xs text-gray-600">PARAMETER</div>
       <select
+        className="border border-gray-800 rounded px-2 py-0.5 bg-gray-800/30"
+        value={value.name}
         onChange={(e) => {
-          const name = e.currentTarget.value as LimitCondition["name"];
-          setConfig(
-            name === "iterations"
-              ? { name, iterations: 1000 }
-              : { name, seconds: 10 },
-          );
+          if (e.target.value === "iterations") {
+            onChange?.({ name: "iterations", iterations: 1000 });
+          } else {
+            onChange?.({ name: "time", seconds: 10 });
+          }
         }}
       >
         <option value="iterations">ITERATIONS</option>
         <option value="time">SECONDS</option>
       </select>
-      <input
-        type="number"
-        className="border border-gray-800 rounded px-2 py-0.5"
-      />
+      {value.name === "iterations" ?
+        <input
+          type="number"
+          min={1}
+          step={1}
+          className="border border-gray-800 rounded px-2 py-0.5 bg-gray-800/30"
+          value={value.iterations}
+          onChange={(e) => {
+            const iterations = Number(e.currentTarget.value);
+            if (Number.isInteger(iterations) && iterations > 0) {
+              onChange?.({ ...value, iterations });
+            }
+          }}
+        /> : <input
+          type="number"
+          min={1}
+          step={1}
+          className="border border-gray-800 rounded px-2 py-0.5 bg-gray-800/30"
+          value={value.seconds}
+          onChange={(e) => {
+            const seconds = Number(e.currentTarget.value);
+            if (Number.isInteger(seconds) && seconds > 0) {
+              onChange?.({ ...value, seconds });
+            }
+          }}
+        />
+      }
     </div>
   );
 }
 
-function Configuration(): JSX.Element {
-  const [config, setConfig] = useState<Config>(DEFAULT_CONFIG);
-
+function Configuration({
+  value,
+  onChange
+}: {
+  value: Config,
+  onChange?: (val: Config) => void
+} = { value: DEFAULT_CONFIG }): JSX.Element {
   return (
     <div className="rounded bg-gray-900 w-full h-full border border-gray-800 p-2 text-gray-400 flex flex-col">
       <div className="flex w-full justify-between gap-2">
         <p className="font-bold">ALGORITHM CONFIG:</p>
-        <select className="border rounded border-gray-800 px-2 cursor-pointer">
-          <option value="greedy">SIMPLE</option>
-          <option value="random">ADVANCED</option>
+        <select className="border rounded border-gray-800 px-2 cursor-pointer"
+          value={value.type}>
+          <option value="simple">SIMPLE</option>
+          <option value="advanced">ADVANCED</option>
         </select>
       </div>
       <hr className="text-gray-800/50 my-0.5" />
-      <div className="w-full h-full grid grid-rows-3">
+      <div className="w-full h-full grid grid-rows-3 py-4">
         <InitAlgorithmInput
-          initialValue={config.init_algorithm}
-          onChange={(val) => setConfig((c) => ({ ...c, init_algorithm: val }))}
+          value={value.init_algorithm}
+          onChange={(val) => onChange?.({ ...value, init_algorithm: val })}
         />
         <LimitInput
-          initialValue={config.limit_condition}
-          onChange={(val) => setConfig((c) => ({ ...c, limit_condition: val }))}
+          value={value.limit_condition}
+          onChange={(val) => onChange?.({ ...value, limit_condition: val })}
         />
-        <div className="w-full flex gap-2 items-center">
+        <div className="w-full grid grid-rows-[repeat(2,min-content)] grid-cols-3 gap-x-4 gap-y-0.5 items-center">
+          <div></div>
+          <div className="text-xs text-gray-600 col-span-2">PARAMETER</div>
           <p className="flex gap-4">
             <RulerDimensionLine /> TABU LENGTH:
           </p>
-          <input
-            type="number"
-            className="border border-gray-800 rounded px-2 py-0.5"
-          />
+          {value.type == "simple" ?
+            <input
+              type="number"
+              min={1}
+              step={1}
+              className="border border-gray-800 rounded px-2 col-span-2 py-0.5 bg-gray-800/30"
+              value={value.tabu_length}
+              onChange={(e) => {
+                const tabuLength = Number(e.currentTarget.value);
+                if (Number.isInteger(tabuLength) && tabuLength > 0) {
+                  onChange?.({ ...value, tabu_length: tabuLength });
+                }
+              }}
+            />
+            : undefined}
         </div>
       </div>
     </div>
@@ -156,6 +199,7 @@ function Configuration(): JSX.Element {
 }
 
 export function Launcher(): JSX.Element {
+  const [config, setConfig] = useState<Config>(DEFAULT_CONFIG)
   const [run, setRun] = useState<Run>();
 
   const [problems] = useApi<(typeof PROBLEM_METADATA.$inferSelect)[]>(
@@ -185,15 +229,7 @@ export function Launcher(): JSX.Element {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           problems: problemIds,
-          initialAlgorithm:
-            initialAlgorithm === "random"
-              ? { name: initialAlgorithm, seed: -1 }
-              : { name: initialAlgorithm },
-          condition:
-            conditionName === "time"
-              ? { name: conditionName, seconds: limit }
-              : { name: conditionName, iterations: limit },
-          tabu_length: tabuLength,
+          config,
           pushResults,
         }),
       });
@@ -209,12 +245,9 @@ export function Launcher(): JSX.Element {
       );
     }
   }, [
-    conditionName,
-    initialAlgorithm,
-    limit,
+    config,
     problemIds,
-    pushResults,
-    tabuLength,
+    pushResults
   ]);
 
   const stop = useCallback(async () => {
@@ -261,7 +294,7 @@ export function Launcher(): JSX.Element {
   }, [runId]);
 
   return (
-    <div className="w-full h-full min-w-0 min-h-0 p-2 grid grid-cols-2 grid-rows-[35px_repeat(3,minmax(0,1fr))] gap-2">
+    <div className="w-full h-full min-w-0 min-h-0 p-2 grid grid-cols-2 grid-rows-[35px_repeat(2,minmax(0,1fr))] gap-2">
       <div
         className={cl(
           "rounded bg-gray-900 w-full h-full border border-gray-800 py-1 px-2 text-gray-400 flex gap-2",
@@ -270,9 +303,15 @@ export function Launcher(): JSX.Element {
       >
         <button
           className="flex gap-1 items-center border border-gray-700 rounded px-1 text-xs h-full cursor-pointer hover:bg-gray-800"
-          onClick={() =>
-            run ? (isRunActive ? stop() : setRun(undefined)) : launch()
-          }
+          onClick={() => {
+            if (!run) {
+              void launch();
+            } else if (isRunActive) {
+              void stop();
+            } else {
+              setRun(undefined);
+            }
+          }}
         >
           {run ? (
             <>
@@ -380,7 +419,7 @@ export function Launcher(): JSX.Element {
               </table>
             </div>
           </div>
-          <Configuration />
+          <Configuration value={config} onChange={setConfig} />
           <div className="rounded bg-gray-900 w-full h-full border border-gray-800 p-2 text-gray-400"></div>
           <div className="rounded bg-gray-900 w-full h-full border border-gray-800 p-2 text-gray-400"></div>
         </>

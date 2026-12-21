@@ -10,6 +10,7 @@ import { normalizeDimacs, translateBinaryDimacs } from "./problem-converters.ts"
 const PROJECT_ROOT = path.resolve(import.meta.dirname, "..");
 const PROBLEMS_DIRECTORY = path.join(PROJECT_ROOT, "problems");
 const SOURCE_PAGE = "https://mat.tepper.cmu.edu/COLOR/instances.html";
+const BACKUP_PAGE = "https://web.archive.org/web/20261115004911/mat.tepper.cmu.edu/COLOR/instances.html";
 const DOWNLOAD_CONCURRENCY = 6;
 
 type ProblemRecord = typeof PROBLEM_METADATA.$inferInsert;

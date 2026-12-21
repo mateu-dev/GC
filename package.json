@@ -17,11 +17,13 @@
   "dependencies": {
     "@hono/node-server": "^2.1.11",
     "better-sqlite3": "^13.2.0",
+    "chart.js": "^4.6.3",
     "drizzle-orm": "^1.0.0-rc.6",
     "hono": "^5.0.2",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-call": "^2.0.2",
+    "react-chartjs-2": "^6.0.0",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {

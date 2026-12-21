@@ -1,20 +1,21 @@
 #pragma once
+
 #include "Graph.h"
-#include "IInterchangeable.h"
+#include "lib/IModule.h"
 #include <cstdlib>
 #include <ctime>
 #include <vector>
 
-class InitialColoringAlgorithm : public IInterchangeable {
+class InitialColoringAlgorithm : public IModule {
 public:
 	virtual ~InitialColoringAlgorithm() = default;
-	virtual constexpr const char* GetName() = 0;
+	virtual const char* GetName() = 0;
 	virtual void Run(Graph& graph) = 0;
 };
 
 class GreedyColoring : public InitialColoringAlgorithm {
 public:
-	constexpr const char* GetName() override {
+	const char* GetName() override {
 		return "GREEDY";
 	}
 
@@ -54,7 +55,7 @@ public:
 		srand(seed < 0 ? time(NULL) : seed);
 	}
 
-	constexpr const char* GetName() override {
+	const char* GetName() override {
 		return "RANDOM";
 	}
 

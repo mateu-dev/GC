@@ -16,3 +16,23 @@ export const useApi = function <T>(
 
   return [data, () => setVersion((c) => c + 1)];
 };
+
+export function usePersistentState<T>(name: string, defaultValue: T) {
+  const [value, setValue] = useState<T>(() => {
+    const stored = localStorage.getItem(name);
+
+    if (stored === null) return defaultValue;
+
+    try {
+      return JSON.parse(stored).val as T;
+    } catch {
+      return defaultValue;
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem(name, JSON.stringify({ val: value }));
+  }, [name, value]);
+
+  return [value, setValue] as const;
+}

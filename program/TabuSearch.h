@@ -56,7 +56,7 @@ public:
 };
 
 class TabuSearch : public GCAlgorithmInstance {
-	int dlugosc_tabu{ 10 };
+	int tabu_length{ 10 };
 	int used_colors{ 0 };
 
 	// Statystyki przerw między kolejnymi nowymi (lepszymi) rozwiązaniami w run()
@@ -71,9 +71,8 @@ protected:
 	void run() override;
 
 public:
-	TabuSearch(Graph& graph, RunCondition& run_condition, InitialColoringAlgorithm& init_col_alg);
+	TabuSearch(Graph& graph, RunCondition& run_condition, InitialColoringAlgorithm& init_col_alg, int tabu_length = 10);
 
-	void RandomColoring();
 	void ReduceColors();
 	int GetUsedColors();
 	int GetMaxIterBetween() const;

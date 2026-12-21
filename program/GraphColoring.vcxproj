@@ -69,7 +69,10 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutDir>$(SolutionDir)Build</OutDir>
+    <OutDir>.\Build</OutDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>.\Build</OutDir>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
@@ -92,11 +95,11 @@
   <ItemGroup>
     <ClInclude Include="ColoringHistory.h" />
     <ClInclude Include="Graph.h" />
-    <ClInclude Include="IInterchangeable.h" />
+    <ClInclude Include="lib/IModule.h" />
     <ClInclude Include="InitialColoring.h" />
     <ClInclude Include="Measure.h" />
     <ClInclude Include="ProblemLoader.h" />
-    <ClInclude Include="Registry.h" />
+    <ClInclude Include="lib/Registry.h" />
     <ClInclude Include="StopConditions.h" />
     <ClInclude Include="TabuSearch.h" />
   </ItemGroup>
@@ -104,7 +107,6 @@
     <ClCompile Include="Graph.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="ProblemLoader.cpp" />
-    <ClCompile Include="RegistrySmoke.cpp" />
     <ClCompile Include="TabuSearch.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

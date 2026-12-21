@@ -17,8 +17,8 @@ void GCAlgorithmInstance::RestoreColoring(const int& cid) {
 	coloring_history.Restore(graph, cid);
 }
 
-TabuSearch::TabuSearch(Graph& graph, RunCondition& run_condition, InitialColoringAlgorithm& init_col_alg) :
-	GCAlgorithmInstance(graph, run_condition, init_col_alg) {
+TabuSearch::TabuSearch(Graph& graph, RunCondition& run_condition, InitialColoringAlgorithm& init_col_alg, int tabu_length) :
+	GCAlgorithmInstance(graph, run_condition, init_col_alg), tabu_length(tabu_length) {
 }
 
 void TabuSearch::ReduceColors() {
@@ -125,7 +125,7 @@ bool TabuSearch::TabuCore() {
 
 		// Apply move and update Tabu matrix
 		int old_color = graph.GetColor(best_candidate_node);
-		tabu_matrix[best_candidate_node][old_color] = iteration + dlugosc_tabu;
+		tabu_matrix[best_candidate_node][old_color] = iteration + tabu_length;
 		graph.SetColor(best_candidate_node, best_candidate_color);
 
 		current_global_collisions = best_candidate_collisions;

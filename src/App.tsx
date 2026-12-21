@@ -3,7 +3,7 @@ import { Dashboard } from "./components/Dashboard";
 import { Cog, FileBox, Globe, Play, Trophy } from "lucide-react";
 import { cl } from "./util";
 import { Problems } from "./components/Problems";
-import { Launcher } from "./components/Launcher";
+import { Launcher } from "./components/launcher/Launcher";
 
 const PAGES = [
   {

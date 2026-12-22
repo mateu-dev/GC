@@ -18,6 +18,8 @@ import type {
   LimitCondition,
 } from "../../../server/launcher-req";
 
+type ProblemMetadata = typeof PROBLEM_METADATA.$inferSelect;
+
 const DEFAULT_INIT_ALGORITHM_CONFIG: InitialColoringAlgorithm = {
   name: "greedy",
 };
@@ -35,6 +37,10 @@ const DEFAULT_CONFIG: Config = {
 
   tabu_length: 10,
 };
+
+const filterWithoutOptimum = (list: ProblemMetadata[]): ProblemMetadata[] => {
+  return list.filter(p => !!p.optimal_result);
+}
 
 function InitAlgorithmInput({
   value,
@@ -55,14 +61,15 @@ function InitAlgorithmInput({
         className="border border-gray-800 rounded px-2 py-0.5 bg-gray-800/30"
         value={value.name}
         onChange={(e) => {
-          if (e.target.value === "greedy") {
-            onChange?.({ name: "greedy" });
+          if (e.target.value !== "random") {
+            onChange?.({ name: e.target.value as any });
           } else {
             onChange?.({ name: "random", seed: -1 });
           }
         }}
       >
         <option value="greedy">GREEDY</option>
+        <option value="naive">NAIVE</option>
         <option value="random">RANDOM</option>
       </select>
       {value.name === "random" && (
@@ -199,10 +206,10 @@ function Configuration({
 }
 
 export function Launcher(): JSX.Element {
-  const [config, setConfig] = useState<Config>(DEFAULT_CONFIG)
+  const [config, setConfig] = usePersistentState<Config>("configuration", DEFAULT_CONFIG)
   const [run, setRun] = useState<Run>();
 
-  const [problems] = useApi<(typeof PROBLEM_METADATA.$inferSelect)[]>(
+  const [problems] = useApi<ProblemMetadata[]>(
     "/api/problems",
     [],
   );

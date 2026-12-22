@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const InitialColoringAlgorithmSchema = z.discriminatedUnion("name", [
   z.object({ name: z.literal("greedy") }),
+  z.object({ name: z.literal("naive") }),
   z.object({
     name: z.literal("random"),
     seed: z.number().int(),

@@ -26,6 +26,34 @@ type StagedProblem = {
   stagedPath: string;
 };
 
+
+async function fetchPage(url: string): Promise<string> {
+  const response = await fetch(url);
+  if (!response.ok)
+    throw new Error(`Could not fetch ${url}: HTTP ${response.status}.`);
+  return response.text();
+}
+
+async function fetchInstanceList(): Promise<string> {
+  try {
+    return await fetchPage(SOURCE_PAGE);
+  } catch (sourceError) {
+    const sourceMessage = sourceError instanceof Error ? sourceError.message : String(sourceError);
+    console.warn(`${sourceMessage} Trying backup page ${BACKUP_PAGE}.`);
+
+    try {
+      return await fetchPage(BACKUP_PAGE);
+    } catch (backupError) {
+      const backupMessage = backupError instanceof Error ? backupError.message : String(backupError);
+      throw new Error(
+        `Could not fetch the instance list from the source or backup. ` +
+        `Source error: ${sourceMessage} Backup error: ${backupMessage}`,
+        { cause: backupError },
+      );
+    }
+  }
+}
+
 function parseInstanceList(html: string): SourceInstance[] {
   const instances: SourceInstance[] = [];
   const anchorPattern = /<a\b[^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
@@ -102,10 +130,7 @@ async function downloadInstance(instance: SourceInstance, stagingDirectory: stri
 }
 
 async function main(): Promise<void> {
-  const response = await fetch(SOURCE_PAGE);
-  if (!response.ok)
-    throw new Error(`Could not fetch the instance list: HTTP ${response.status}.`);
-  const instances = parseInstanceList(await response.text());
+  const instances = parseInstanceList(await fetchInstanceList());
   const stagingDirectory = await mkdtemp(path.join(os.tmpdir(), "gc-problems-"));
 
   try {

@@ -5,9 +5,17 @@ import type { Run } from "../../../server/launcher/manager";
 import { cl, useApi } from "../../util";
 
 function formatMilliseconds(durationNs: number | undefined): string {
-  return durationNs === undefined
-    ? "-"
-    : `${(durationNs / 1_000_000).toFixed(2)} ms`;
+  if (durationNs === undefined) return "-";
+
+  if (durationNs >= 60_000_000_000)
+    return `${(durationNs / 60_000_000_000).toFixed(2)} min`;
+  if (durationNs >= 1_000_000_000)
+    return `${(durationNs / 1_000_000_000).toFixed(2)} s`;
+  if (durationNs >= 1_000_000)
+    return `${(durationNs / 1_000_000).toFixed(2)} ms`;
+  if (durationNs >= 1_000)
+    return `${(durationNs / 1_000).toFixed(2)} us`;
+  return `${durationNs.toFixed(2)} ns`;
 }
 
 export function RunReport({ runData }: { runData: Run }): JSX.Element {
@@ -46,7 +54,7 @@ export function RunReport({ runData }: { runData: Run }): JSX.Element {
         </p>
       )}
       <table className="w-full min-w-max table-fixed">
-        <thead className="border-b border-gray-900">
+        <thead className="border-b border-gray-900 sticky top-0 bg-gray-950/90">
           <tr>
             <td className="text-center font-bold text-gray-300" rowSpan={2}>
               ID

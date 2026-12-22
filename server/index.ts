@@ -69,33 +69,25 @@ app.post("/api/run", async (c) => {
     return c.json({ error: `Invalid launcher request: ${message}` }, 400);
   }
 
-  try {
-    const resolvedConfig = useConfig(body.config);
-    const run = createRun(
-      body.problems,
-      resolvedConfig,
-      body.pushResults
-    );
+  const resolvedConfig = useConfig(body.config);
+  const run = createRun(
+    body.problems,
+    resolvedConfig,
+    body.pushResults
+  );
 
-    void executeRun(run.id).catch((error: unknown) => {
-      const message =
-        error instanceof Error ? error.message : "The run failed unexpectedly.";
-      console.error(`Run ${run.id} failed to start:`, error);
-      updateRun(run.id, {
-        status: "failed",
-        currentProblems: [],
-        error: message,
-      });
-    });
-
-    return c.json(run, 202);
-  } catch (error) {
+  void executeRun(run.id).catch((error: unknown) => {
     const message =
-      error instanceof Error
-        ? error.message
-        : "Unable to resolve the parameter configuration.";
-    return c.json({ error: message }, 400);
-  }
+      error instanceof Error ? error.message : "The run failed unexpectedly.";
+    console.error(`Run ${run.id} failed to start:`, error);
+    updateRun(run.id, {
+      status: "failed",
+      currentProblems: [],
+      error: message,
+    });
+  });
+
+  return c.json(run, 202);
 });
 
 app.delete("/api/run/:id", (c) => {

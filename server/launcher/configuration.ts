@@ -13,17 +13,30 @@ function upsertConfigToDatabase(config: SimpleRunConfig): number {
 
         tabu_length: config.tabu_length
     })
-        .onConflictDoNothing()
+        .onConflictDoUpdate({
+            target: [
+                PARAMETER_CONFIGURATIONS.condition_config,
+                PARAMETER_CONFIGURATIONS.init_algorithm_config,
+                PARAMETER_CONFIGURATIONS.tabu_length
+            ],
+            set: {
+                updatedAt: new Date()
+            }
+        })
         .returning()
         .get();
 
-    return record!.uid;
+    return record.uid;
 }
 
 export function useConfig(input: number | Config): { uid: number; config: SimpleRunConfig } {
     let config!: Config;
-    if (typeof input === "object")
+    let uid!: number;
+    if (typeof input === "object") {
+        if (input.type == "advanced") throw "Advanced config is currently unsupported";
         config = input;
+        uid = upsertConfigToDatabase(config);
+    }
     else {
         const res = db.select()
             .from(PARAMETER_CONFIGURATIONS)
@@ -32,6 +45,7 @@ export function useConfig(input: number | Config): { uid: number; config: Simple
 
         if (!res) throw "ID does not exist"
 
+        uid = res.uid
         config = {
             type: "simple",
             init_algorithm: res.init_algorithm_config,
@@ -40,7 +54,5 @@ export function useConfig(input: number | Config): { uid: number; config: Simple
         }
     }
 
-    if (config.type == "advanced") throw "Advanced config is currently unsupported";
-    const uid = upsertConfigToDatabase(config)
     return { uid, config };
 }

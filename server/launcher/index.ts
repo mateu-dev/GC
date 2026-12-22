@@ -195,8 +195,8 @@ export async function launch(
   }
 
   const args = [path.join(PROBLEMS_DIRECTORY, problemMeta.filepath)];
-  if (initialAlgorithm.name === "greedy") {
-    args.push("greedy");
+  if (initialAlgorithm.name !== "random") {
+    args.push(initialAlgorithm.name);
   } else {
     args.push("random", String(initialAlgorithm.seed));
   }

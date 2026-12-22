@@ -17,6 +17,7 @@
 int main(int argc, char* argv[]) {
 	Registry<InitialColoringAlgorithm> initial_colorings;
 	initial_colorings.Register<GreedyColoring>("greedy", {});
+	initial_colorings.Register<NaiveColoring>("naive", {});
 	initial_colorings.Register<RandomColoring, int>("random", { "seed" });
 
 	Registry<RunCondition> conditions;

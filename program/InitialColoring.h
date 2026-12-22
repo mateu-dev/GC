@@ -72,3 +72,17 @@ public:
 	};
 };
 
+class NaiveColoring : public InitialColoringAlgorithm {
+public:
+	const char* GetName() override {
+		return "NAIVE";
+	}
+
+	void Run(Graph& graph) override {
+		int node_count = graph.GetVertexCount();
+		for (int i = 0; i < node_count; i++) 
+			graph.SetColor(i, i);
+	};
+};
+
+

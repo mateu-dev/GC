@@ -38,17 +38,15 @@ const DEFAULT_CONFIG: Config = {
   tabu_length: 10,
 };
 
-const filterWithoutOptimum = (list: ProblemMetadata[]): ProblemMetadata[] => {
-  return list.filter(p => !!p.optimal_result);
-}
-
-function InitAlgorithmInput({
-  value,
-  onChange,
-}: {
-  value: InitialColoringAlgorithm;
-  onChange?: (val: InitialColoringAlgorithm) => void;
-} = { value: DEFAULT_INIT_ALGORITHM_CONFIG }): JSX.Element {
+function InitAlgorithmInput(
+  {
+    value,
+    onChange,
+  }: {
+    value: InitialColoringAlgorithm;
+    onChange?: (val: InitialColoringAlgorithm) => void;
+  } = { value: DEFAULT_INIT_ALGORITHM_CONFIG },
+): JSX.Element {
   return (
     <div className="w-full grid grid-rows-[repeat(2,min-content)] grid-cols-3 gap-x-4 gap-y-0.5 items-center">
       <p className="flex gap-4 row-span-2">
@@ -61,11 +59,9 @@ function InitAlgorithmInput({
         className="border border-gray-800 rounded px-2 py-0.5 bg-gray-800/30"
         value={value.name}
         onChange={(e) => {
-          if (e.target.value !== "random") {
-            onChange?.({ name: e.target.value as any });
-          } else {
+          if (e.target.value === "random")
             onChange?.({ name: "random", seed: -1 });
-          }
+          else onChange?.({ name: e.target.value as never });
         }}
       >
         <option value="greedy">GREEDY</option>
@@ -91,13 +87,15 @@ function InitAlgorithmInput({
   );
 }
 
-function LimitInput({
-  value,
-  onChange,
-}: {
-  value: LimitCondition;
-  onChange?: (val: LimitCondition) => void;
-} = { value: DEFAULT_LIMIT_CONFIG }): JSX.Element {
+function LimitInput(
+  {
+    value,
+    onChange,
+  }: {
+    value: LimitCondition;
+    onChange?: (val: LimitCondition) => void;
+  } = { value: DEFAULT_LIMIT_CONFIG },
+): JSX.Element {
   return (
     <div className="w-full grid grid-rows-[repeat(2,min-content)] grid-cols-3 gap-x-4 gap-y-0.5 items-center">
       <p className="flex gap-4 row-span-2">
@@ -120,7 +118,7 @@ function LimitInput({
         <option value="iterations">ITERATIONS</option>
         <option value="time">SECONDS</option>
       </select>
-      {value.name === "iterations" ?
+      {value.name === "iterations" ? (
         <input
           type="number"
           min={1}
@@ -133,7 +131,9 @@ function LimitInput({
               onChange?.({ ...value, iterations });
             }
           }}
-        /> : <input
+        />
+      ) : (
+        <input
           type="number"
           min={1}
           step={1}
@@ -146,24 +146,40 @@ function LimitInput({
             }
           }}
         />
-      }
+      )}
     </div>
   );
 }
 
-function Configuration({
-  value,
-  onChange
-}: {
-  value: Config,
-  onChange?: (val: Config) => void
-} = { value: DEFAULT_CONFIG }): JSX.Element {
+function Configuration(
+  {
+    value,
+    onChange,
+  }: {
+    value: Config;
+    onChange?: (val: Config) => void;
+  } = { value: DEFAULT_CONFIG },
+): JSX.Element {
   return (
     <div className="rounded bg-gray-900 w-full h-full border border-gray-800 p-2 text-gray-400 flex flex-col">
       <div className="flex w-full justify-between gap-2">
         <p className="font-bold">ALGORITHM CONFIG:</p>
-        <select className="border rounded border-gray-800 px-2 cursor-pointer"
-          value={value.type}>
+        <select
+          className="border rounded border-gray-800 px-2 cursor-pointer"
+          value={value.type}
+          onChange={(val) => {
+            if (val.currentTarget.value === "advanced")
+              onChange?.({
+                ...value,
+                type: "advanced",
+                start_tabu_length: 2,
+                end_tabu_length: 10,
+                delta_tabu_length: 1,
+              });
+            else
+              onChange?.({ ...value, type: val.currentTarget.value as never });
+          }}
+        >
           <option value="simple">SIMPLE</option>
           <option value="advanced">ADVANCED</option>
         </select>
@@ -184,7 +200,7 @@ function Configuration({
           <p className="flex gap-4">
             <RulerDimensionLine /> TABU LENGTH:
           </p>
-          {value.type == "simple" ?
+          {value.type == "simple" ? (
             <input
               type="number"
               min={1}
@@ -198,7 +214,57 @@ function Configuration({
                 }
               }}
             />
-            : undefined}
+          ) : (
+            <>
+              <div className="border border-gray-800 rounded px-2 col-span-2 py-0.5 bg-gray-800/30">
+                {(value.end_tabu_length - value.start_tabu_length) /
+                  value.delta_tabu_length}
+              </div>
+              <div className="text-xs text-gray-600">START</div>
+              <div className="text-xs text-gray-600">END</div>
+              <div className="text-xs text-gray-600">DELTA</div>
+              <input
+                type="number"
+                min={1}
+                step={1}
+                className="border border-gray-800 rounded px-2 py-0.5 bg-gray-800/30"
+                value={value.start_tabu_length}
+                onChange={(e) => {
+                  const tabuLength = Number(e.currentTarget.value);
+                  if (Number.isInteger(tabuLength) && tabuLength > 0) {
+                    onChange?.({ ...value, start_tabu_length: tabuLength });
+                  }
+                }}
+              />
+              <input
+                type="number"
+                min={value.start_tabu_length}
+                step={1}
+                className="border border-gray-800 rounded px-2 py-0.5 bg-gray-800/30"
+                value={value.end_tabu_length}
+                onChange={(e) => {
+                  const tabuLength = Number(e.currentTarget.value);
+                  if (Number.isInteger(tabuLength) && tabuLength > 0) {
+                    onChange?.({ ...value, end_tabu_length: tabuLength });
+                  }
+                }}
+              />
+              <input
+                type="number"
+                min={1}
+                max={value.end_tabu_length}
+                step={1}
+                className="border border-gray-800 rounded px-2 py-0.5 bg-gray-800/30"
+                value={value.delta_tabu_length}
+                onChange={(e) => {
+                  const tabuLength = Number(e.currentTarget.value);
+                  if (Number.isInteger(tabuLength) && tabuLength > 0) {
+                    onChange?.({ ...value, delta_tabu_length: tabuLength });
+                  }
+                }}
+              />
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -206,13 +272,13 @@ function Configuration({
 }
 
 export function Launcher(): JSX.Element {
-  const [config, setConfig] = usePersistentState<Config>("configuration", DEFAULT_CONFIG)
+  const [config, setConfig] = usePersistentState<Config>(
+    "configuration",
+    DEFAULT_CONFIG,
+  );
   const [run, setRun] = useState<Run>();
 
-  const [problems] = useApi<ProblemMetadata[]>(
-    "/api/problems",
-    [],
-  );
+  const [problems] = useApi<ProblemMetadata[]>("/api/problems", []);
 
   const [pushResults, setPushResults] = usePersistentState(
     "pushDatabase",
@@ -251,11 +317,7 @@ export function Launcher(): JSX.Element {
         error instanceof Error ? error.message : "Unable to start the run.",
       );
     }
-  }, [
-    config,
-    problemIds,
-    pushResults
-  ]);
+  }, [config, problemIds, pushResults]);
 
   const stop = useCallback(async () => {
     if (!run) return;

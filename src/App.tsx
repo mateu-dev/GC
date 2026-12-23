@@ -1,10 +1,19 @@
 import { useState } from "react";
 import { Dashboard } from "./components/Dashboard";
-import { ChartLine, Cog, FileBox, Globe, Play, Settings, Trophy } from "lucide-react";
+import {
+  ChartLine,
+  Cog,
+  FileBox,
+  Globe,
+  Play,
+  Settings,
+  Trophy,
+} from "lucide-react";
 import { cl } from "./util";
 import { Problems } from "./components/Problems";
 import { Launcher } from "./components/launcher/Launcher";
 import { SettingsDialog } from "./components/dialog/SettingsDialog";
+import { Statistics } from "./components/stats/StatsMain";
 
 const PAGES = [
   {
@@ -20,8 +29,9 @@ const PAGES = [
   {
     name: "STATISTICS",
     icon: <ChartLine />,
-    component: <></>,
-  }, {
+    component: <Statistics />,
+  },
+  {
     name: "LEADERBOARD",
     icon: <Trophy />,
     component: <></>,
@@ -65,8 +75,10 @@ function App() {
           </button>
         ))}
         <div className="w-full flex flex-row-reverse gap-2 mt-auto p-2">
-          <button className="border border-gray-800 rounded p-2 aspect-square hover:bg-gray-800/50 cursor-pointer"
-            onClick={() => SettingsDialog.upsert()}>
+          <button
+            className="border border-gray-800 rounded p-2 aspect-square hover:bg-gray-800/50 cursor-pointer"
+            onClick={() => SettingsDialog.upsert()}
+          >
             <Settings className="text-gray-500" />
           </button>
         </div>

@@ -17,6 +17,7 @@ import { streamSSE } from "hono/streaming";
 import { executeRun } from "./launcher";
 import { LauncherRequestSchema, type LauncherRequest } from "./launcher-req";
 import { useConfig } from "./launcher/configuration";
+import { optimumsByTabuLength, totalColorsByTabuLength } from "./analytics";
 
 const app = new Hono();
 const allowedOrigins = new Set(
@@ -55,6 +56,14 @@ app.post("/api/problems/upload", async (c) => {
 
   const id = await writeProblemFile(file);
   return c.json({ id });
+});
+
+app.get("/api/analytics/colorcount", (c) => {
+  return c.json({ datasets: totalColorsByTabuLength() });
+});
+
+app.get("/api/analytics/optimum", (c) => {
+  return c.json({ datasets: optimumsByTabuLength() });
 });
 
 app.post("/api/run", async (c) => {

@@ -36,23 +36,3 @@ export function usePersistentState<T>(name: string, defaultValue: T) {
 
   return [value, setValue] as const;
 }
-
-export function useSetting<T>(key: string, defaultValue: T) {
-  const [value, setValue] = useState<T>(() => {
-    const stored = localStorage.getItem(name);
-
-    if (stored === null) return defaultValue;
-
-    try {
-      return JSON.parse(stored).val as T;
-    } catch {
-      return defaultValue;
-    }
-  });
-
-  useEffect(() => {
-    localStorage.setItem(name, JSON.stringify({ val: value }));
-  }, [name, value]);
-
-  return [value, setValue] as const;
-}
